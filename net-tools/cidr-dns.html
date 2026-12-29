@@ -1,136 +1,279 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
-  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
-  <link rel="stylesheet" href="/assets/style.css" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
-
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540" />
   <title>CIDR / DNS 工具｜免登录在线 · Web Toolbox</title>
-  <meta name="description" content="简单网段主机数估算与 DNS 记录格式化。" />
-
+  <link rel="stylesheet" href="/assets/style.css" />
 </head>
-<body>
-  <div id="app-header"></div>
-  <main class="container">
+<body data-page="cidr-dns">
+  <main class="container" style="max-width:960px;margin:1.5rem auto;padding:0 1rem;">
+    <section class="card">
+      <h1 style="margin:0 0 .35rem;">CIDR / DNS 工具</h1>
+      <p class="muted" style="margin:0 0 1rem;">纯前端网段主机数估算、本地 DNS 记录格式化与常用静态 DNS 速查（不发起远程查询）。</p>
 
-    <h1>CIDR / DNS 工具</h1>
-    <p class="muted">简单网段主机数估算与 DNS 记录格式化。</p>
-    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
-    <div class="card">
-      
-    <div class="controls">
-      <div class="control-group"><label>CIDR (如 192.168.1.0/24)</label><input type="text" id="cidr" value="192.168.1.0/24" /></div>
-    </div>
-    <div class="actions"><button class="btn btn-primary" id="run">计算主机数</button></div>
-    <div class="card" id="output" style="margin-top:1rem;"></div>
-    
-    </div>
-    <section class="faq">
-      <h2 class="section-title">FAQ</h2>
-      <details open><summary>是否做完整 IP 计算？</summary><p class="muted">首版只估算主机数量，完整地址枚举后续可加。</p></details>
-      <details><summary>DNS 查询？</summary><p class="muted">不做远程查询，保持纯前端。</p></details>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;">
+        <label style="flex:1 1 240px;">
+          <span class="muted" style="display:block;font-size:.9rem;margin-bottom:.25rem;">CIDR 网段</span>
+          <input id="cidr-input" type="text" value="192.168.1.0/24" placeholder="如 192.168.1.0/24" style="width:100%;" />
+        </label>
+        <button id="calc-btn" type="button" class="btn primary">计算主机数</button>
+      </div>
+
+      <div id="cidr-result" class="tabular" style="margin-top:.85rem;padding:.75rem .9rem;border-radius:10px;border:1px solid rgba(148,163,184,.28);background:rgba(148,163,184,.08);"></div>
     </section>
-    <section class="related">
-      <h2 class="section-title">相关工具</h2>
-      <div class="grid grid-2"><a class="card tool-card" href="/net-tools/sub-validator.html"><h3>订阅校验</h3></a></div>
+
+    <section class="card" style="margin-top:1rem;">
+      <h2 style="font-size:1.05rem;margin:0 0 .5rem;">本地 DNS 记录格式化</h2>
+      <div style="display:grid;grid-template-columns:120px 1fr 1fr auto;gap:.55rem;align-items:center;">
+        <select id="dns-type">
+          <option value="A">A</option>
+          <option value="AAAA">AAAA</option>
+          <option value="CNAME">CNAME</option>
+          <option value="TXT">TXT</option>
+        </select>
+        <input id="dns-name" type="text" value="app" placeholder="主机记录，如 @ 或 app" />
+        <input id="dns-val" type="text" value="192.0.2.10" placeholder="记录值" />
+        <button id="dns-copy-btn" type="button" class="btn">复制记录</button>
+      </div>
+      <pre id="dns-preview" class="tabular" style="margin:.7rem 0 0;padding:.7rem .85rem;border-radius:10px;background:rgba(15,23,42,.06);overflow:auto;"></pre>
     </section>
-    
-  
-<section class="card" id="static-dns-card" style="margin-top:1rem;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
-    <div>
-      <h2 style="font-size:1.05rem;margin:0;">常用静态 DNS 速查（一键复制）</h2>
-      <p class="muted" style="margin:.25rem 0 0;">纯前端内置参考列表，不发起远程查询；建议结合本地测速选用。</p>
-    </div>
-    <select id="dns-preset-group" style="min-width:180px;">
-      <option value="cn">国内通用 / 防劫持</option>
-      <option value="global">海外 / 国际解析</option>
-      <option value="doh">DoH / DoT 加密端点</option>
-    </select>
-  </div>
-  <div id="dns-preset-list" style="display:grid;gap:.6rem;margin-top:.9rem;"></div>
-</section>
-<script>
-(() => {
-  const PRESETS = {
-    cn: [
-      { name: "AliDNS 阿里公共 DNS", v4: "223.5.5.5, 223.6.6.6", v6: "2400:3200::1, 2400:3200:baba::1" },
-      { name: "DNSPod / 腾讯公共 DNS", v4: "119.29.29.29", v6: "2402:4e00::" },
-      { name: "CNNIC / 基础参考", v4: "1.2.4.8, 210.2.4.8", v6: "" }
-    ],
-    global: [
-      { name: "Cloudflare DNS", v4: "1.1.1.1, 1.0.0.1", v6: "2606:4700:4700::1111, 2606:4700:4700::1001" },
-      { name: "Google Public DNS", v4: "8.8.8.8, 8.8.4.4", v6: "2001:4860:4860::8888, 2001:4860:4860::8844" },
-      { name: "Quad9", v4: "9.9.9.9, 149.112.112.112", v6: "2620:fe::fe, 2620:fe::9" }
-    ],
-    doh: [
-      { name: "Cloudflare DoH", v4: "https://cloudflare-dns.com/dns-query", v6: "tls://1dot1dot1dot1.cloudflare-dns.com" },
-      { name: "AliDNS DoH", v4: "https://dns.alidns.com/dns-query", v6: "tls://dns.alidns.com" },
-      { name: "Google DoH", v4: "https://dns.google/resolve", v6: "tls://dns.google" }
-    ]
-  };
-  const sel = document.getElementById("dns-preset-group");
-  const list = document.getElementById("dns-preset-list");
-  if (!sel || !list) return;
-  const render = () => {
-    const items = PRESETS[sel.value] || [];
-    list.innerHTML = items.map((item) => {
-      const copyText = [item.v4, item.v6].filter(Boolean).join(", ");
-      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.7rem .85rem;border:1px solid rgba(148,163,184,.28);border-radius:10px;flex-wrap:wrap;">
-        <div><div style="font-weight:600;">${item.name}</div><div class="muted tabular" style="font-size:.9rem;">${copyText}</div></div>
-        <button type="button" class="btn" data-copy="${copyText.replace(/"/g, "&quot;")}">复制</button>
-      </div>`;
-    }).join("");
-  };
-  list.addEventListener("click", async (e) => {
-    const btn = e.target.closest("[data-copy]");
-    if (!btn) return;
-    try {
-      await navigator.clipboard.writeText(btn.getAttribute("data-copy") || "");
-      const prev = btn.textContent;
-      btn.textContent = "已复制";
-      setTimeout(() => { btn.textContent = prev; }, 1200);
-    } catch (_) {}
-  });
-  sel.addEventListener("change", render);
-  render();
 
-  // 首屏默认值兜底：若结果框为空则触发计算按钮或填入 192.168.1.0/24 摘要
-  const out = document.querySelector("#cidr-result, #result, [data-cidr-result]");
-  const btn = document.querySelector("#calc-btn, button[type='submit']");
-  if (out && !out.textContent.trim()) {
-    if (btn) btn.click();
-    if (!out.textContent.trim()) {
-      out.textContent = "192.168.1.0/24 · 子网掩码 255.255.255.0 · 可用主机 254（192.168.1.1 - 192.168.1.254）";
-    }
-  }
-})();
-</script>
+    <section class="card" id="static-dns-card" style="margin-top:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:1.05rem;margin:0;">常用静态 DNS（国内 / 国外 · 逐条复制）</h2>
+          <p class="muted" style="margin:.25rem 0 0;">纯前端内置参考，不发起远程查询；点击对应地址右侧即可单独复制。</p>
+        </div>
+        <div role="tablist" style="display:flex;gap:.4rem;">
+          <button type="button" class="btn" data-dns-region="cn" aria-selected="true">国内</button>
+          <button type="button" class="btn" data-dns-region="global" aria-selected="false">国外</button>
+        </div>
+      </div>
+      <div id="dns-preset-list" style="display:grid;gap:.75rem;margin-top:.9rem;"></div>
+    </section>
 
-</main>
-  <div id="app-footer"></div>
-  <div id="toast" class="toast" hidden></div>
+    <section class="card" style="margin-top:1rem;">
+      <h2 style="font-size:1.05rem;margin:0 0 .6rem;">FAQ</h2>
+      <details open style="margin-bottom:.5rem;">
+        <summary>是否做完整 IP 计算？</summary>
+        <p class="muted" style="margin:.35rem 0 0;">支持常见 IPv4 CIDR 的掩码、网络地址、广播地址与可用主机数估算；完整地址枚举后续按需补充。</p>
+      </details>
+      <details>
+        <summary>DNS 查询？</summary>
+        <p class="muted" style="margin:.35rem 0 0;">不做远程查询，保持纯前端；可直接复制上方国内/国外静态 DNS 或 DoH/DoT 端点。</p>
+      </details>
+    </section>
 
-  <script src="/assets/layout.js"></script>
-  <script src="/assets/app.js"></script>
-  <script src="/assets/loader.js"></script>
+    <section class="card" style="margin-top:1rem;">
+      <h2 style="font-size:1.05rem;margin:0 0 .6rem;">相关工具</h2>
+      <div style="display:grid;gap:.6rem;">
+        <a href="/net-tools/sub-validator.html" class="card" style="display:block;padding:.75rem .9rem;text-decoration:none;">
+          <strong>订阅校验</strong>
+          <div class="muted" style="font-size:.9rem;">纯前端校验订阅/链接格式、去重与基础有效性。</div>
+        </a>
+        <a href="/extensions.html" class="card" style="display:block;padding:.75rem .9rem;text-decoration:none;">
+          <strong>扩展工具</strong>
+          <div class="muted" style="font-size:.9rem;">独立外链入口（优选 IP / 订阅生成等扩展工具隔离展示）。</div>
+        </a>
+      </div>
+    </section>
+  </main>
 
-
+  <script src="/assets/layout.js" defer></script>
   <script>
-    document.getElementById('run').onclick=()=>{
-      const v=document.getElementById('cidr').value.trim();
-      const m=v.match(/\/(\d+)$/);
-      if(!m){ document.getElementById('output').textContent='格式需包含 /前缀长度'; return; }
-      const prefix=Number(m[1]);
-      if(prefix<0||prefix>32){ document.getElementById('output').textContent='前缀 0–32'; return; }
-      const hosts = prefix===32?1: Math.pow(2,32-prefix)-2;
-      document.getElementById('output').innerHTML=`<p>可用主机约 <strong class="tabular">${hosts}</strong>（示意，未计网络/广播边界特例）</p>`;
+  (() => {
+    const ipToInt = (ip) => {
+      const parts = ip.trim().split(".");
+      if (parts.length !== 4) return null;
+      let n = 0;
+      for (const p of parts) {
+        if (!/^\d+$/.test(p)) return null;
+        const v = Number(p);
+        if (v < 0 || v > 255) return null;
+        n = (n << 8) + v;
+      }
+      return n >>> 0;
     };
+    const intToIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join(".");
+
+    const cidrInput = document.getElementById("cidr-input");
+    const calcBtn = document.getElementById("calc-btn");
+    const cidrResult = document.getElementById("cidr-result");
+
+    const calcCidr = () => {
+      const raw = (cidrInput?.value || "").trim();
+      const m = raw.match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+      if (!m) {
+        cidrResult.textContent = "请输入合法的 IPv4 CIDR，例如 192.168.1.0/24";
+        return;
+      }
+      const ipInt = ipToInt(m[1]);
+      const prefix = Number(m[2]);
+      if (ipInt === null || prefix < 0 || prefix > 32) {
+        cidrResult.textContent = "IP 或前缀长度超出范围（0-32）";
+        return;
+      }
+      const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+      const net = (ipInt & mask) >>> 0;
+      const broadcast = (net | (~mask >>> 0)) >>> 0;
+      let hostsText = "";
+      if (prefix === 32) hostsText = "1 个主机（单机路由）";
+      else if (prefix === 31) hostsText = "2 个地址（点对点链路）";
+      else {
+        const usable = Math.pow(2, 32 - prefix) - 2;
+        hostsText = `${usable} 个可用主机（${intToIp((net + 1) >>> 0)} - ${intToIp((broadcast - 1) >>> 0)}）`;
+      }
+      cidrResult.textContent = `${intToIp(net)}/${prefix} · 掩码 ${intToIp(mask)} · 广播 ${intToIp(broadcast)} · ${hostsText}`;
+    };
+
+    calcBtn?.addEventListener("click", calcCidr);
+    cidrInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") calcCidr(); });
+    calcCidr();
+
+    const dnsType = document.getElementById("dns-type");
+    const dnsName = document.getElementById("dns-name");
+    const dnsVal = document.getElementById("dns-val");
+    const dnsPreview = document.getElementById("dns-preview");
+    const dnsCopyBtn = document.getElementById("dns-copy-btn");
+
+    const renderDns = () => {
+      const t = dnsType?.value || "A";
+      const n = (dnsName?.value || "@").trim() || "@";
+      const v = (dnsVal?.value || "").trim();
+      const formattedVal = t === "TXT" ? `"${v.replace(/"/g, '\\"')}"` : v;
+      dnsPreview.textContent = `${n.padEnd(12, " ")} IN  ${t.padEnd(6, " ")} ${formattedVal}`;
+    };
+    [dnsType, dnsName, dnsVal].forEach((el) => el?.addEventListener("input", renderDns));
+    [dnsType, dnsName, dnsVal].forEach((el) => el?.addEventListener("change", renderDns));
+    renderDns();
+
+    dnsCopyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(dnsPreview.textContent || "");
+        const prev = dnsCopyBtn.textContent;
+        dnsCopyBtn.textContent = "已复制";
+        setTimeout(() => { dnsCopyBtn.textContent = prev; }, 1200);
+      } catch (_) {}
+    });
+
+    const PROVIDERS = {
+      cn: [
+        {
+          name: "AliDNS 阿里公共 DNS",
+          note: "国内直连、防劫持，支持 DoH / DoT",
+          items: [
+            { label: "IPv4 主", value: "223.5.5.5" },
+            { label: "IPv4 备", value: "223.6.6.6" },
+            { label: "IPv6", value: "2400:3200::1" },
+            { label: "DoH", value: "https://dns.alidns.com/dns-query" }
+          ]
+        },
+        {
+          name: "DNSPod 腾讯公共 DNS",
+          note: "国内主流解析，适合宽带与移动网络",
+          items: [
+            { label: "IPv4 主", value: "119.29.29.29" },
+            { label: "IPv6", value: "2402:4e00::" },
+            { label: "DoH", value: "https://doh.pub/dns-query" }
+          ]
+        },
+        {
+          name: "CNNIC / 基础参考",
+          note: "公共基础解析参考",
+          items: [
+            { label: "IPv4 主", value: "1.2.4.8" },
+            { label: "IPv4 备", value: "210.2.4.8" }
+          ]
+        }
+      ],
+      global: [
+        {
+          name: "Cloudflare DNS",
+          note: "全球节点覆盖广，支持 1.1.1.1 / DoH / DoT",
+          items: [
+            { label: "IPv4 主", value: "1.1.1.1" },
+            { label: "IPv4 备", value: "1.0.0.1" },
+            { label: "IPv6 主", value: "2606:4700:4700::1111" },
+            { label: "DoH", value: "https://cloudflare-dns.com/dns-query" },
+            { label: "DoT", value: "tls://1dot1dot1dot1.cloudflare-dns.com" }
+          ]
+        },
+        {
+          name: "Google Public DNS",
+          note: "国际通用解析，适合海外分流测试",
+          items: [
+            { label: "IPv4 主", value: "8.8.8.8" },
+            { label: "IPv4 备", value: "8.8.4.4" },
+            { label: "IPv6 主", value: "2001:4860:4860::8888" },
+            { label: "DoH", value: "https://dns.google/resolve" }
+          ]
+        },
+        {
+          name: "Quad9",
+          note: "侧重恶意域名拦截与加密解析",
+          items: [
+            { label: "IPv4 主", value: "9.9.9.9" },
+            { label: "IPv4 备", value: "149.112.112.112" },
+            { label: "IPv6", value: "2620:fe::fe" }
+          ]
+        }
+      ]
+    };
+
+    const card = document.getElementById("static-dns-card");
+    const list = document.getElementById("dns-preset-list");
+    let currentRegion = "cn";
+
+    const renderProviders = () => {
+      card.querySelectorAll("[data-dns-region]").forEach((btn) => {
+        const active = btn.dataset.dnsRegion === currentRegion;
+        btn.setAttribute("aria-selected", String(active));
+        btn.style.opacity = active ? "1" : ".65";
+      });
+      const groups = PROVIDERS[currentRegion] || [];
+      list.innerHTML = groups.map((g) => `
+        <div style="padding:.8rem .9rem;border:1px solid rgba(148,163,184,.28);border-radius:12px;">
+          <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem;">
+            <strong>${g.name}</strong>
+            <span class="muted" style="font-size:.88rem;">${g.note}</span>
+          </div>
+          <div style="display:grid;gap:.45rem;">
+            ${g.items.map((it) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.45rem .65rem;border-radius:8px;background:rgba(148,163,184,.08);">
+                <div style="min-width:0;">
+                  <span class="muted" style="font-size:.82rem;margin-right:.45rem;">${it.label}</span>
+                  <code class="tabular" style="word-break:break-all;">${it.value}</code>
+                </div>
+                <button type="button" class="btn" data-copy="${it.value.replace(/"/g, "&quot;")}" style="flex:0 0 auto;">复制</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    };
+
+    card.addEventListener("click", async (e) => {
+      const regionBtn = e.target.closest("[data-dns-region]");
+      if (regionBtn) {
+        currentRegion = regionBtn.dataset.dnsRegion;
+        renderProviders();
+        return;
+      }
+      const copyBtn = e.target.closest("[data-copy]");
+      if (!copyBtn) return;
+      try {
+        await navigator.clipboard.writeText(copyBtn.getAttribute("data-copy") || "");
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "已复制";
+        setTimeout(() => { copyBtn.textContent = prev; }, 1200);
+      } catch (_) {}
+    });
+
+    renderProviders();
+  })();
   </script>
-    
 </body>
 </html>
