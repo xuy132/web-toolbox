@@ -4,53 +4,128 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
-  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540" />
+  <title>PDF 添加水印｜免登录在线 · Web Toolbox</title>
   <link rel="stylesheet" href="/assets/style.css" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
-
-  <title>PDF 水印 / 瘦身说明｜免登录在线 · Web Toolbox</title>
-  <meta name="description" content="水印与强压缩建议使用专业桌面工具；此处提供操作指引与合并入口。" />
-
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 </head>
 <body>
-  <div id="app-header"></div>
+  <div id="site-header"></div>
   <main class="container">
+    <section class="hero">
+      <h1>PDF 添加水印</h1>
+      <p class="muted">免登录 · 免费在线 · 浏览器端叠加文字水印</p>
+    </section>
 
-    <h1>PDF 水印 / 瘦身说明</h1>
-    <p class="muted">水印与强压缩建议使用专业桌面工具；此处提供操作指引与合并入口。</p>
-    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
-    <div class="card">
-      
-    <div class="prose">
-      <p>浏览器端对 PDF 深度编辑（矢量水印、高比例压缩）支持有限且易损坏结构。</p>
-      <p>推荐流程：</p>
-      <ol>
-        <li>用本站 <a href="/pdf/merge-reorder.html">合并工具</a> 整理页面；</li>
-        <li>需要水印/强压缩时，使用本地开源工具（如 ocrmypdf、qpdf）或桌面软件。</li>
-      </ol>
-      <p>后续版本将评估在体积允许下接入轻量水印方案。</p>
-    </div>
-    
-    </div>
+    <section class="card">
+      <div class="controls">
+        <div class="control-group">
+          <label for="wm-text">水印文字（建议英文/数字，部分中文字体需嵌入字体）</label>
+          <input id="wm-text" type="text" value="CONFIDENTIAL" />
+        </div>
+        <div class="control-group">
+          <label for="wm-size">字号</label>
+          <input id="wm-size" type="number" class="tabular" value="36" min="12" max="120" />
+        </div>
+        <div class="control-group">
+          <label for="wm-opacity">透明度 (0.05 - 0.8)</label>
+          <input id="wm-opacity" type="number" class="tabular" step="0.05" value="0.2" min="0.05" max="0.8" />
+        </div>
+        <div class="control-group">
+          <label for="wm-mode">排版模式</label>
+          <select id="wm-mode">
+            <option value="center">单页居中倾斜</option>
+            <option value="tile">全页平铺</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="drop-zone" for="pdf-input">
+        <p>点击选择或拖拽 PDF 文件</p>
+        <span>支持多页 PDF，处理后直接下载新文件</span>
+        <input id="pdf-input" type="file" accept="application/pdf" hidden />
+      </label>
+
+      <div class="actions">
+        <button id="wm-run" class="btn btn-primary" disabled>生成带水印 PDF</button>
+        <a id="wm-dl" class="btn btn-accent" style="display:none;" download="watermarked.pdf">下载结果</a>
+      </div>
+      <div id="wm-status" class="engine-status"></div>
+    </section>
+
     <section class="faq">
-      <h2 class="section-title">FAQ</h2>
-      <details open><summary>为什么没有在线强压缩？</summary><p class="muted">为保证文件结构安全与审核合规，暂不提供可能破坏 PDF 的激进压缩。</p></details>
-      <details><summary>能否加文字水印？</summary><p class="muted">计划中，当前请用桌面工具。</p></details>
+      <details open>
+        <summary>为什么中文水印有时显示不出来？</summary>
+        <p class="muted">标准 PDF 字体默认不包含完整 CJK 字形；若需中文水印，建议先在编辑器转成图片或后续引入中文字体子集嵌入。</p>
+      </details>
     </section>
-    <section class="related">
-      <h2 class="section-title">相关工具</h2>
-      <div class="grid grid-2"><a class="card tool-card" href="/pdf/merge-reorder.html"><h3>PDF 合并</h3></a></div>
-    </section>
-    
   </main>
-  <div id="app-footer"></div>
-  <div id="toast" class="toast" hidden></div>
-
+  <div id="site-footer"></div>
   <script src="/assets/layout.js"></script>
-  <script src="/assets/app.js"></script>
-  <script src="/assets/loader.js"></script>
+  <script>
+    (() => {
+      const input = document.getElementById("pdf-input");
+      const runBtn = document.getElementById("wm-run");
+      const dlLink = document.getElementById("wm-dl");
+      const status = document.getElementById("wm-status");
+      let fileBuf = null, prevUrl = null;
 
+      input.addEventListener("change", async () => {
+        const f = input.files?.[0];
+        if (!f) return;
+        fileBuf = await f.arrayBuffer();
+        runBtn.disabled = false;
+        status.textContent = `已载入：${f.name}（${(f.size / 1048576).toFixed(2)} MB）`;
+      });
 
+      runBtn.addEventListener("click", async () => {
+        if (!fileBuf || !window.PDFLib) return;
+        runBtn.disabled = true;
+        status.textContent = "正在写入水印...";
+        try {
+          const { PDFDocument, rgb, degrees, StandardFonts } = window.PDFLib;
+          const doc = await PDFDocument.load(fileBuf);
+          const font = await doc.embedFont(StandardFonts.HelveticaBold);
+          const text = (document.getElementById("wm-text").value || "DRAFT").trim();
+          const size = Number(document.getElementById("wm-size").value) || 36;
+          const opacity = Math.min(0.8, Math.max(0.05, Number(document.getElementById("wm-opacity").value) || 0.2));
+          const mode = document.getElementById("wm-mode").value;
+
+          for (const page of doc.getPages()) {
+            const { width, height } = page.getSize();
+            const textW = font.widthOfTextAtSize(text, size);
+            if (mode === "tile") {
+              for (let y = -height; y < height * 2; y += size * 4) {
+                for (let x = -width; x < width * 2; x += Math.max(textW + 80, 220)) {
+                  page.drawText(text, { x, y, size, font, color: rgb(0.45, 0.5, 0.58), opacity, rotate: degrees(-30) });
+                }
+              }
+            } else {
+              page.drawText(text, {
+                x: (width - textW) / 2,
+                y: height / 2,
+                size,
+                font,
+                color: rgb(0.45, 0.5, 0.58),
+                opacity,
+                rotate: degrees(-30),
+              });
+            }
+          }
+
+          const outBytes = await doc.save();
+          if (prevUrl) URL.revokeObjectURL(prevUrl);
+          prevUrl = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
+          dlLink.href = prevUrl;
+          dlLink.style.display = "inline-flex";
+          status.textContent = `完成，共处理 ${doc.getPageCount()} 页。`;
+        } catch (err) {
+          status.textContent = "处理失败：" + err.message;
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
