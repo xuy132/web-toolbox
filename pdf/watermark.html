@@ -17,11 +17,7 @@
     </section>
 
     <section class="card">
-      <label class="drop-zone" for="pdf-input">
-        <p>点击选择或拖拽 PDF 文件</p>
-        <span>支持多页 PDF；本地处理不上传服务器</span>
-        <input id="pdf-input" type="file" accept="application/pdf" hidden />
-      </label>
+      <div class="drop-zone-wrap" style="margin-bottom:1rem;"><label class="drop-zone" for="pdf-input" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:static;overflow:hidden;min-height:110px;text-align:center;"><p style="margin:0;position:static;font-weight:600;">点击选择或拖拽 PDF 文件</p><span style="display:block;position:static;inset:auto;width:auto;height:auto;transform:none;opacity:.85;">支持多页 PDF；本地处理不上传服务器</span><input id="pdf-input" type="file" accept="application/pdf" hidden /></label></div>
 
       <div class="controls" style="margin-top:1rem;">
         <div class="control-group">
