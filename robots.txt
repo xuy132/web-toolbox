@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /assets/*.map
 
-Sitemap: https://web-toolbox.pages.dev/sitemap.xml
+Sitemap: https://ione.de5.net/sitemap.xml
