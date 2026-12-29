@@ -42,9 +42,3 @@
     `;
   }
 })();
-if (!document.querySelector('script[src="/assets/feedback.js"]')) {
-  const s = document.createElement("script");
-  s.src = "/assets/feedback.js";
-  s.defer = true;
-  document.body.appendChild(s);
-}
