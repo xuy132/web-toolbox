@@ -38,6 +38,13 @@
         </div>
         <p style="margin-top:.6rem;">© ${new Date().getFullYear()} Web Toolbox · 免登录 · 免费在线 · 请勿用于侵权用途</p>
       </footer>
+<script src="/assets/feedback.js" defer></script>
     `;
   }
 })();
+if (!document.querySelector('script[src="/assets/feedback.js"]')) {
+  const s = document.createElement("script");
+  s.src = "/assets/feedback.js";
+  s.defer = true;
+  document.body.appendChild(s);
+}
