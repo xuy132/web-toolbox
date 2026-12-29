@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>Token 预算估算 · Web Toolbox</title>
+  <meta name="description" content="按字符粗估 Token 与费用（示意）。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>Token 预算估算</h1>
+    <p class="muted">按字符粗估 Token 与费用（示意）。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>文本</label></div>
+    </div>
+    <textarea id="input" rows="8" style="width:100%;"></textarea>
+    <div class="controls" style="margin-top:1rem;">
+      <div class="control-group"><label>模型单价 (美元 / 1M tokens)</label><input type="number" id="price" value="0.15" step="0.01" /></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="run">估算</button></div>
+    <div class="card" id="output" style="margin-top:1rem;"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>Token 怎么估？</summary><p class="muted">中文约 1.5–2 字/ token，英文约 4 字符/ token，此处按 2 字≈1 token 粗算。</p></details>
+      <details><summary>价格从哪来？</summary><p class="muted">需自行填写当前模型标价。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/ai/json-repair.html"><h3>JSON 修复</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    document.getElementById('run').onclick=()=>{
+      const t=document.getElementById('input').value;
+      const price=Number(document.getElementById('price').value)||0;
+      const tokens=Math.ceil(t.length/2);
+      const cost=tokens/1e6*price;
+      document.getElementById('output').innerHTML=`<p>粗估 Token：<strong class="tabular">${tokens}</strong></p>
+        <p>费用示意：<strong class="tabular">$${cost.toFixed(6)}</strong></p>`;
+    };
+  </script>
+    
+</body>
+</html>

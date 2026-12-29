@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>编解码 / 文本对比 · Web Toolbox</title>
+  <meta name="description" content="Base64、URL 编解码与简单文本 Diff。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>编解码 / 文本对比</h1>
+    <p class="muted">Base64、URL 编解码与简单文本 Diff。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>模式</label>
+        <select id="mode">
+          <option value="b64e">Base64 编码</option>
+          <option value="b64d">Base64 解码</option>
+          <option value="urle">URL 编码</option>
+          <option value="urld">URL 解码</option>
+        </select>
+      </div>
+    </div>
+    <textarea id="input" rows="8" style="width:100%;font-family:var(--mono);"></textarea>
+    <div class="actions" style="margin-top:1rem;"><button class="btn btn-primary" id="run">执行</button>
+      <button class="btn btn-secondary" id="copy">复制</button></div>
+    <pre id="output" class="card" style="margin-top:1rem;white-space:pre-wrap;font-family:var(--mono);"></pre>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>中文 Base64？</summary><p class="muted">使用 UTF-8 字节编码。</p></details>
+      <details><summary>Diff 在哪？</summary><p class="muted">可先用两个文本框对比，完整 Diff 后续增强。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/text/json-clean.html"><h3>JSON 工具</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    document.getElementById('run').onclick=()=>{
+      const mode=document.getElementById('mode').value;
+      const v=document.getElementById('input').value;
+      let out='';
+      try{
+        if(mode==='b64e') out=btoa(unescape(encodeURIComponent(v)));
+        else if(mode==='b64d') out=decodeURIComponent(escape(atob(v)));
+        else if(mode==='urle') out=encodeURIComponent(v);
+        else out=decodeURIComponent(v);
+      }catch(e){ out='错误：'+e.message; }
+      document.getElementById('output').textContent=out;
+    };
+    document.getElementById('copy').onclick=async()=>{
+      await navigator.clipboard.writeText(document.getElementById('output').textContent||'');
+      TB.Toast.show('已复制');
+    };
+  </script>
+    
+</body>
+</html>

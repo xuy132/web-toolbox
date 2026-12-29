@@ -1,0 +1,19 @@
+name: Check static files
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required files
+        run: |
+          test -f ads.txt
+          test -f privacy.html
+          test -f terms.html
+          test -f sitemap.xml
+          test -f assets/tools-registry.json
+          grep -q "pub-6651673136999540" ads.txt
+          echo "Basic checks passed"

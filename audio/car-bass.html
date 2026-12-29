@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>车载重低音 / 防削峰 · Web Toolbox</title>
+  <meta name="description" content="对已有音频做响度对齐、低频增强与 True Peak 限制，适合车机与蓝牙。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>车载重低音 / 防削峰</h1>
+    <p class="muted">对已有音频做响度对齐、低频增强与 True Peak 限制，适合车机与蓝牙。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>强度</label>
+        <select id="level"><option value="3">轻微</option><option value="6" selected>标准</option><option value="9">强烈</option></select>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="limiter" checked /> 开启防削峰 (Limiter)</label>
+    </div>
+    <div class="drop-zone" id="dropZone"><p>拖入音频文件</p><span>MP3 / WAV / M4A / FLAC</span>
+      <input type="file" id="fileInput" accept="audio/*" multiple hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>开始处理</button>
+      <button class="btn btn-secondary" id="clearBtn">清空</button></div>
+    <div class="engine-status" id="status">等待文件</div>
+    <div class="file-list" id="fileList"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>适合什么场景？</summary><p class="muted">车机音量忽大忽小、蓝牙发闷、想要轻微低音增强时使用。</p></details>
+      <details><summary>会改变音质吗？</summary><p class="muted">会做响度与均衡处理，建议先小文件试听。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/audio/extract-mp3.html"><h3>视频提取 MP3</h3></a><a class="card tool-card" href="/audio/tag-zip.html"><h3>标签打包</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    const queue=[]; let busy=false;
+    const list=document.getElementById('fileList'), status=document.getElementById('status'), startBtn=document.getElementById('startBtn');
+    function add(files){ for(const f of files){ const id='f'+Math.random().toString(36).slice(2,7);
+      queue.push({id,file:f,status:'pending'});
+      list.innerHTML += `<div class="file-item" id="${id}"><div class="file-info"><div class="file-name">${f.name}</div>
+        <div class="file-meta" id="${id}_m">${TB.formatSize(f.size)}</div><div class="progress-bar"><div class="progress-fill" id="${id}_p"></div></div></div><div id="${id}_a"></div></div>`;
+    } startBtn.disabled=false; }
+    TB.setupDropZone('dropZone','fileInput',add);
+    document.getElementById('clearBtn').onclick=()=>{queue.length=0;list.innerHTML='';startBtn.disabled=true;};
+    startBtn.onclick=async()=>{
+      if(busy)return; busy=true; startBtn.disabled=true; status.textContent='加载引擎…';
+      try{
+        const {ffmpeg,fetchFile}=await TBLoader.loadFFmpeg();
+        const g=document.getElementById('level').value;
+        const lim=document.getElementById('limiter').checked;
+        let af=`equalizer=f=65:width_type=h:width=50:g=${g},loudnorm=I=-14:TP=-1.5`;
+        if(lim) af+=',alimiter=limit=0.95';
+        for(const item of queue){
+          if(item.status!=='pending')continue;
+          const m=document.getElementById(item.id+'_m'), p=document.getElementById(item.id+'_p'), a=document.getElementById(item.id+'_a');
+          m.textContent='处理中…'; p.style.width='30%';
+          try{
+            const ext=item.file.name.split('.').pop()||'mp3';
+            const inN='in_'+item.id+'.'+ext, outN='out_'+item.id+'.mp3';
+            await ffmpeg.writeFile(inN, await fetchFile(item.file));
+            await ffmpeg.exec(['-i',inN,'-af',af,'-b:a','192k',outN]);
+            const data=await ffmpeg.readFile(outN);
+            const url=URL.createObjectURL(new Blob([data.buffer],{type:'audio/mpeg'}));
+            TB.revokeLater(url);
+            await ffmpeg.deleteFile(inN); await ffmpeg.deleteFile(outN);
+            p.style.width='100%'; m.textContent='完成';
+            a.innerHTML=`<a class="btn btn-accent btn-sm" download="${item.file.name.replace(/\.[^.]+$/,'')}_car.mp3" href="${url}">下载</a>`;
+            item.status='done';
+          }catch(e){ m.textContent='失败'; p.style.background='var(--danger)'; item.status='error'; }
+        }
+        status.textContent='完成'; TB.Toast.show('处理完成');
+      }catch(e){ status.textContent='引擎失败'; }
+      busy=false; startBtn.disabled=false;
+    };
+  </script>
+    
+</body>
+</html>

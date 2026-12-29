@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>PDF 拆分 / 转长图 · Web Toolbox</title>
+  <meta name="description" content="将 PDF 首页渲染为图片（演示级，复杂 PDF 建议专业软件）。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>PDF 拆分 / 转长图</h1>
+    <p class="muted">将 PDF 首页渲染为图片（演示级，复杂 PDF 建议专业软件）。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <p class="muted">当前提供「首页转 PNG」能力，完整逐页拆分可按需扩展。</p>
+    <div class="drop-zone" id="dropZone"><p>拖入一个 PDF</p><input type="file" id="fileInput" accept="application/pdf" hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>首页转图片</button></div>
+    <div class="engine-status" id="status">等待文件</div>
+    <div id="result"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>为什么只做首页？</summary><p class="muted">完整 PDF.js 渲染体积较大，首版先保证可用路径。</p></details>
+      <details><summary>清晰度？</summary><p class="muted">按设备像素比渲染，可满足预览与简单分享。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/pdf/merge-reorder.html"><h3>PDF 合并</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    let file=null;
+    TB.setupDropZone('dropZone','fileInput', fs=>{ file=fs[0]; document.getElementById('startBtn').disabled=!file; });
+    document.getElementById('startBtn').onclick=async()=>{
+      const st=document.getElementById('status'); st.textContent='加载 PDF.js…';
+      try{
+        await TBLoader.loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({scale: 2});
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob); TB.revokeLater(url);
+          document.getElementById('result').innerHTML=`<a class="btn btn-accent" href="${url}" download="page1.png">下载 PNG</a>`;
+          st.textContent='完成';
+        }, 'image/png');
+      }catch(e){ st.textContent='失败'; console.error(e); }
+    };
+  </script>
+    
+</body>
+</html>

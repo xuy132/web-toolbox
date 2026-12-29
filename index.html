@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>Web Toolbox - 纯浏览器本地工具集 · Web Toolbox</title>
+  <meta name="description" content="免费在线音视频提取、图片压缩、PDF处理、字幕清洗、计算器。全部本地运行，文件不上传服务器。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <section class="hero">
+      <h1>🧰 Web Toolbox</h1>
+      <p class="muted">纯浏览器本地处理 · 文件绝不上传 · 免费免安装 · 支持批量</p>
+    </section>
+
+    <div class="ad-slot" data-ad-slot="home-top">广告位（AdSense 审核通过后展示）</div>
+
+    <div id="toolGrid" class="grid grid-2"></div>
+
+    <section class="related" style="margin-top:2.5rem;">
+      <h2 class="section-title">扩展工具（独立站点）</h2>
+      <div class="grid grid-3" id="extGrid"></div>
+    </section>
+
+    <section class="faq">
+      <h2 class="section-title">常见问题</h2>
+      <details open>
+        <summary>文件会上传到服务器吗？</summary>
+        <p class="muted">不会。所有转换均在您的浏览器本地完成（WebAssembly / Canvas），关闭页面后临时数据即释放。</p>
+      </details>
+      <details>
+        <summary>支持手机使用吗？</summary>
+        <p class="muted">支持。建议使用较新的 Chrome / Safari。大文件转换时注意内存，建议单次不超过 100MB。</p>
+      </details>
+      <details>
+        <summary>为什么有的功能首次加载较慢？</summary>
+        <p class="muted">音视频引擎约 30MB，首次会从 CDN 下载并缓存，之后即可离线使用核心能力。</p>
+      </details>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    fetch('/assets/tools-registry.json').then(r => r.json()).then(data => {
+      const grid = document.getElementById('toolGrid');
+      data.categories.forEach(cat => {
+        const sec = document.createElement('section');
+        sec.innerHTML = `<h2 class="section-title">${cat.icon} ${cat.name}</h2>`;
+        const g = document.createElement('div');
+        g.className = 'grid grid-2';
+        cat.tools.forEach(t => {
+          const a = document.createElement('a');
+          a.href = t.path;
+          a.className = 'card tool-card';
+          a.innerHTML = `<span class="icon">${cat.icon}</span><h3>${t.title}</h3><p>${t.desc}</p>`;
+          g.appendChild(a);
+        });
+        sec.appendChild(g);
+        grid.appendChild(sec);
+      });
+      const ext = document.getElementById('extGrid');
+      data.extensions.forEach(e => {
+        const a = document.createElement('a');
+        a.href = e.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'card tool-card';
+        a.innerHTML = `<h3>${e.title}</h3><p>${e.desc}</p>`;
+        ext.appendChild(a);
+      });
+    });
+  </script>
+    
+</body>
+</html>

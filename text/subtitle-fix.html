@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>字幕清洗 / 时间轴偏移 · Web Toolbox</title>
+  <meta name="description" content="SRT 简单偏移与去空行。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>字幕清洗 / 时间轴偏移</h1>
+    <p class="muted">SRT 简单偏移与去空行。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>时间偏移（秒，可负）</label><input type="number" id="offset" value="0" step="0.1" /></div>
+    </div>
+    <textarea id="input" rows="14" placeholder="粘贴 SRT 内容…" style="width:100%;font-family:var(--mono);font-size:.85rem;"></textarea>
+    <div class="actions" style="margin-top:1rem;">
+      <button class="btn btn-primary" id="run">处理</button>
+      <button class="btn btn-secondary" id="copy">复制</button>
+    </div>
+    <pre id="output" class="card" style="margin-top:1rem;white-space:pre-wrap;font-family:var(--mono);font-size:.8rem;max-height:320px;overflow:auto;"></pre>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>支持 VTT 吗？</summary><p class="muted">当前以 SRT 为主，VTT 可先手动转换时间格式。</p></details>
+      <details><summary>偏移算法？</summary><p class="muted">对时间戳做整体加减秒数。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/text/json-clean.html"><h3>JSON 工具</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    function shiftTs(ts, sec) {
+      const m = ts.match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      if (!m) return ts;
+      let ms = ((+m[1]*3600 + +m[2]*60 + +m[3])*1000 + +m[4].padEnd(3,'0').slice(0,3)) + sec*1000;
+      if (ms < 0) ms = 0;
+      const h = Math.floor(ms/3600000); ms%=3600000;
+      const mi = Math.floor(ms/60000); ms%=60000;
+      const s = Math.floor(ms/1000); const mss = Math.floor(ms%1000);
+      return `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(mss).padStart(3,'0')}`;
+    }
+    document.getElementById('run').onclick=()=>{
+      const off=Number(document.getElementById('offset').value)||0;
+      let text=document.getElementById('input').value;
+      text = text.split(/\r?\n/).filter(l => l.trim() !== '').join('\n');
+      text = text.replace(/(\d+:\d+:\d+[,.]\d+)\s*-->\s*(\d+:\d+:\d+[,.]\d+)/g, (_,a,b)=> shiftTs(a,off)+' --> '+shiftTs(b,off));
+      document.getElementById('output').textContent=text;
+      TB.Toast.show('已处理');
+    };
+    document.getElementById('copy').onclick=async()=>{
+      await navigator.clipboard.writeText(document.getElementById('output').textContent||'');
+      TB.Toast.show('已复制');
+    };
+  </script>
+    
+</body>
+</html>

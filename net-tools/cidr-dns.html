@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>CIDR / DNS 工具 · Web Toolbox</title>
+  <meta name="description" content="简单网段主机数估算与 DNS 记录格式化。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>CIDR / DNS 工具</h1>
+    <p class="muted">简单网段主机数估算与 DNS 记录格式化。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>CIDR (如 192.168.1.0/24)</label><input type="text" id="cidr" value="192.168.1.0/24" /></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="run">计算主机数</button></div>
+    <div class="card" id="output" style="margin-top:1rem;"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>是否做完整 IP 计算？</summary><p class="muted">首版只估算主机数量，完整地址枚举后续可加。</p></details>
+      <details><summary>DNS 查询？</summary><p class="muted">不做远程查询，保持纯前端。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/net-tools/sub-validator.html"><h3>订阅校验</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    document.getElementById('run').onclick=()=>{
+      const v=document.getElementById('cidr').value.trim();
+      const m=v.match(/\/(\d+)$/);
+      if(!m){ document.getElementById('output').textContent='格式需包含 /前缀长度'; return; }
+      const prefix=Number(m[1]);
+      if(prefix<0||prefix>32){ document.getElementById('output').textContent='前缀 0–32'; return; }
+      const hosts = prefix===32?1: Math.pow(2,32-prefix)-2;
+      document.getElementById('output').innerHTML=`<p>可用主机约 <strong class="tabular">${hosts}</strong>（示意，未计网络/广播边界特例）</p>`;
+    };
+  </script>
+    
+</body>
+</html>

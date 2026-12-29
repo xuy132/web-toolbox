@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>视频提取 MP3 · 车机预设 · Web Toolbox</title>
+  <meta name="description" content="纯浏览器本地视频转 MP3，支持批量、320kbps、车载重低音与防削峰。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>🎵 视频提取 MP3</h1>
+    <p class="muted">本地解码 · 支持批量 · 车机友好预设</p>
+    <div class="ad-slot" data-ad-slot="audio-top">广告位</div>
+    <div class="card">
+      <div class="controls">
+        <div class="control-group">
+          <label>输出音质</label>
+          <select id="bitrate">
+            <option value="320k" selected>320 kbps（车载高音质）</option>
+            <option value="192k">192 kbps</option>
+            <option value="128k">128 kbps</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>车机预设</label>
+          <select id="preset">
+            <option value="none">无</option>
+            <option value="car" selected>车载（44.1kHz + 防削峰 + 轻微低频）</option>
+            <option value="bass">重低音增强</option>
+          </select>
+        </div>
+      </div>
+      <div class="drop-zone" id="dropZone">
+        <p>点击或拖拽视频/音频文件到此处</p>
+        <span>支持 MP4 / MOV / MKV / WEBM / MP3 等 · 可多选</span>
+        <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden />
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="startBtn" disabled>开始批量转换</button>
+        <button class="btn btn-secondary" id="clearBtn">清空</button>
+      </div>
+      <div class="engine-status" id="status">添加文件后加载本地引擎</div>
+      <div id="mem"></div>
+      <div class="file-list" id="fileList"></div>
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>会上传我的视频吗？</summary><p class="muted">不会，FFmpeg.wasm 在浏览器内存中运行。</p></details>
+      <details><summary>车机没声音怎么办？</summary><p class="muted">选择「车载」预设，输出 44.1kHz CBR MP3，文件名尽量用英文数字。</p></details>
+      <details><summary>支持手机吗？</summary><p class="muted">支持，大文件建议电脑端处理更稳。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2">
+        <a class="card tool-card" href="/audio/car-bass.html"><h3>车载重低音 / 防削峰</h3><p>单独处理已有音频</p></a>
+        <a class="card tool-card" href="/audio/trim-split.html"><h3>音频裁剪</h3><p>只留高潮片段</p></a>
+      </div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    const queue = [];
+    let busy = false;
+    const list = document.getElementById('fileList');
+    const status = document.getElementById('status');
+    const startBtn = document.getElementById('startBtn');
+
+    function addFiles(files) {
+      for (const f of files) {
+        const id = 'f' + Math.random().toString(36).slice(2, 8);
+        queue.push({ id, file: f, status: 'pending' });
+        const div = document.createElement('div');
+        div.className = 'file-item';
+        div.id = id;
+        div.innerHTML = `<div class="file-info"><div class="file-name">${f.name}</div>
+          <div class="file-meta" id="${id}_m">${TB.formatSize(f.size)} · 等待</div>
+          <div class="progress-bar"><div class="progress-fill" id="${id}_p"></div></div></div>
+          <div id="${id}_a"></div>`;
+        list.appendChild(div);
+      }
+      startBtn.disabled = !queue.some(x => x.status === 'pending');
+    }
+
+    TB.setupDropZone('dropZone', 'fileInput', addFiles);
+    document.getElementById('clearBtn').onclick = () => {
+      if (busy) return TB.Toast.show('转换中请稍候');
+      queue.length = 0; list.innerHTML = ''; startBtn.disabled = true;
+      status.textContent = '列表已清空';
+    };
+
+    startBtn.onclick = async () => {
+      if (busy) return;
+      busy = true; startBtn.disabled = true;
+      document.getElementById('mem').innerHTML = TB.memoryBarHtml();
+      status.textContent = '正在加载本地音频引擎…';
+      try {
+        const { ffmpeg, fetchFile } = await TBLoader.loadFFmpeg();
+        status.textContent = '引擎就绪，开始转换';
+        const br = document.getElementById('bitrate').value;
+        const preset = document.getElementById('preset').value;
+        for (const item of queue) {
+          if (item.status !== 'pending') continue;
+          item.status = 'run';
+          const m = document.getElementById(item.id + '_m');
+          const p = document.getElementById(item.id + '_p');
+          const a = document.getElementById(item.id + '_a');
+          m.textContent = '解码中…';
+          p.style.width = '20%';
+          ffmpeg.on('progress', ({ progress }) => {
+            const pct = Math.min(95, Math.round(progress * 100));
+            p.style.width = pct + '%';
+            m.textContent = '处理中 ' + pct + '%';
+          });
+          try {
+            const ext = (item.file.name.split('.').pop() || 'mp4');
+            const inName = 'in_' + item.id + '.' + ext;
+            const outName = 'out_' + item.id + '.mp3';
+            await ffmpeg.writeFile(inName, await fetchFile(item.file));
+            const args = ['-i', inName, '-vn'];
+            if (preset === 'car') {
+              args.push('-ar', '44100', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,equalizer=f=65:width_type=h:width=50:g=3');
+            } else if (preset === 'bass') {
+              args.push('-af', 'equalizer=f=65:width_type=h:width=50:g=6,dynaudnorm,alimiter=limit=0.95');
+            }
+            args.push('-b:a', br, outName);
+            await ffmpeg.exec(args);
+            const data = await ffmpeg.readFile(outName);
+            const blob = new Blob([data.buffer], { type: 'audio/mpeg' });
+            const url = URL.createObjectURL(blob);
+            TB.revokeLater(url);
+            await ffmpeg.deleteFile(inName); await ffmpeg.deleteFile(outName);
+            const base = item.file.name.replace(/\.[^/.]+$/, '');
+            p.style.width = '100%';
+            m.textContent = '完成 · ' + br + (preset !== 'none' ? ' · 已应用预设' : '');
+            a.innerHTML = `<a class="btn btn-accent btn-sm" href="${url}" download="${base}.mp3">下载</a>`;
+            item.status = 'done';
+          } catch (err) {
+            console.error(err);
+            m.textContent = '失败（编码不支持或文件过大）';
+            p.style.background = 'var(--danger)';
+            item.status = 'error';
+          }
+        }
+        status.textContent = '队列处理完成';
+        TB.Toast.show('转换完成');
+      } catch (e) {
+        status.textContent = '引擎加载失败，请刷新重试';
+        console.error(e);
+      }
+      busy = false;
+      startBtn.disabled = !queue.some(x => x.status === 'pending');
+    };
+  </script>
+    
+</body>
+</html>

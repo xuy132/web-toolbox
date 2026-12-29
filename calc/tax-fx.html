@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>个税 / 汇率估算 · Web Toolbox</title>
+  <meta name="description" content="简化版综合所得试算与常用汇率备注（非实时）。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>个税 / 汇率估算</h1>
+    <p class="muted">简化版综合所得试算与常用汇率备注（非实时）。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>月应纳税所得额 (元)</label><input type="number" id="taxable" value="10000" /></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="taxBtn">估算个税（简化）</button></div>
+    <div class="card" id="taxOut" style="margin-top:1rem;"></div>
+    <p class="muted" style="margin-top:1rem;">汇率请以银行或权威数据源为准。本页不做实时牌价抓取，避免后端依赖。</p>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>税率表？</summary><p class="muted">按常见七级超额累进简化演示，实际请以税务规则为准。</p></details>
+      <details><summary>为什么没有实时汇率？</summary><p class="muted">保持纯前端零后端，避免 API Key 与审核风险。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/calc/loan-compound.html"><h3>房贷 / 复利</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    // 简化演示税率（仅示意）
+    function tax(m){
+      const brackets=[[3000,0.03],[12000,0.1],[25000,0.2],[35000,0.25],[55000,0.3],[80000,0.35],[Infinity,0.45]];
+      let left=m, prev=0, total=0;
+      for(const [up,rate] of brackets){
+        const span=Math.min(left, up-prev);
+        if(span<=0)break;
+        total+=span*rate; left-=span; prev=up;
+      }
+      return total;
+    }
+    document.getElementById('taxBtn').onclick=()=>{
+      const m=Number(document.getElementById('taxable').value)||0;
+      const t=tax(m);
+      document.getElementById('taxOut').innerHTML=`<p>示意月税额约 <strong class="tabular">${t.toFixed(2)}</strong> 元（非正式税务意见）</p>`;
+    };
+  </script>
+    
+</body>
+</html>

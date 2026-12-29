@@ -1,0 +1,8 @@
+name: Note on sitemap
+on:
+  workflow_dispatch:
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Sitemap is maintained in repo root. Update domain when binding custom domain."

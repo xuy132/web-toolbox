@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>音频裁剪 / 静音切分 · Web Toolbox</title>
+  <meta name="description" content="选择时间段导出，或自动去掉首尾静音。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>音频裁剪 / 静音切分</h1>
+    <p class="muted">选择时间段导出，或自动去掉首尾静音。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>开始 (秒)</label><input type="number" id="start" value="0" min="0" step="0.1" /></div>
+      <div class="control-group"><label>结束 (秒，0=到结尾)</label><input type="number" id="end" value="0" min="0" step="0.1" /></div>
+      <label class="checkbox-row"><input type="checkbox" id="silence" /> 自动去首尾静音</label>
+    </div>
+    <div class="drop-zone" id="dropZone"><p>拖入单个音频</p><input type="file" id="fileInput" accept="audio/*" hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>裁剪导出</button></div>
+    <div class="engine-status" id="status">等待文件</div>
+    <div id="result"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>如何只保留副歌？</summary><p class="muted">先试听记下大概起止秒数，填入后导出。</p></details>
+      <details><summary>自动去静音准吗？</summary><p class="muted">基于音量阈值，复杂曲目建议手动填时间。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/audio/extract-mp3.html"><h3>视频提取 MP3</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    let file=null;
+    TB.setupDropZone('dropZone','fileInput', fs=>{ file=fs[0]; document.getElementById('startBtn').disabled=!file; document.getElementById('status').textContent=file.name; });
+    document.getElementById('startBtn').onclick=async()=>{
+      if(!file)return;
+      const st=document.getElementById('status'); st.textContent='加载引擎…';
+      try{
+        const {ffmpeg,fetchFile}=await TBLoader.loadFFmpeg();
+        const start=document.getElementById('start').value||'0';
+        const end=document.getElementById('end').value;
+        const sil=document.getElementById('silence').checked;
+        const inN='in.mp3', outN='out.mp3';
+        await ffmpeg.writeFile(inN, await fetchFile(file));
+        const args=['-i',inN];
+        if(sil) args.push('-af','silenceremove=start_periods=1:start_silence=0.3:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_silence=0.3:start_threshold=-40dB,areverse');
+        else {
+          args.push('-ss', start);
+          if(end && Number(end)>0) args.push('-to', end);
+        }
+        args.push('-c','copy', outN);
+        try{ await ffmpeg.exec(args); } catch(_){
+          // fallback re-encode
+          const args2=['-i',inN,'-ss',start];
+          if(end&&Number(end)>0) args2.push('-to',end);
+          args2.push('-b:a','192k',outN);
+          await ffmpeg.exec(args2);
+        }
+        const data=await ffmpeg.readFile(outN);
+        const url=URL.createObjectURL(new Blob([data.buffer],{type:'audio/mpeg'}));
+        TB.revokeLater(url);
+        document.getElementById('result').innerHTML=`<p><a class="btn btn-accent" href="${url}" download="clip.mp3">下载片段</a></p>`;
+        st.textContent='完成';
+      }catch(e){ st.textContent='失败'; console.error(e); }
+    };
+  </script>
+    
+</body>
+</html>

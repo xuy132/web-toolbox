@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /assets/*.map
+
+Sitemap: https://web-toolbox.pages.dev/sitemap.xml

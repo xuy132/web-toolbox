@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://web-toolbox.pages.dev/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/extensions.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/guide.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/changelog.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/privacy.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/terms.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/audio/extract-mp3.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/audio/car-bass.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/audio/trim-split.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/audio/tag-zip.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/image/compress.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/image/convert.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/image/resize-exif.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/image/collage.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/pdf/merge-reorder.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/pdf/split-image.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/pdf/watermark.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/text/subtitle-fix.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/text/json-clean.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/text/codec.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/calc/media-storage.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/calc/loan-compound.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/calc/tax-fx.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/ai/prompt-dedupe.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/ai/token-budget.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/ai/json-repair.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/net-tools/sub-validator.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/net-tools/cidr-dns.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://web-toolbox.pages.dev/presets/car-audio.html</loc><changefreq>weekly</changefreq></url>
+</urlset>

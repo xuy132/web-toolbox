@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>隐私政策 · Web Toolbox</title>
+  <meta name="description" content="Web Toolbox 隐私政策：所有文件仅在您的浏览器本地处理，绝不上传服务器。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <article class="prose card">
+      <h1>隐私政策</h1>
+      <p class="muted">最后更新：2026-12-28</p>
+      <h2>1. 核心原则</h2>
+      <p><strong>所有文件处理均在您的设备浏览器本地完成。</strong>本站不上传、不存储、不转发您选择的任何音视频、图片、PDF 或文本文件。</p>
+      <h2>2. 技术说明</h2>
+      <ul>
+        <li>音视频转换使用 FFmpeg.wasm（WebAssembly）在浏览器内存中运行。</li>
+        <li>图片处理使用 Canvas API。</li>
+        <li>PDF 操作使用 pdf-lib / PDF.js。</li>
+        <li>转换过程中产生的临时 Blob URL 会在下载后或页面关闭时释放。</li>
+      </ul>
+      <h2>3. 我们收集的信息</h2>
+      <p>本站<strong>不主动收集</strong>个人身份信息。若接入 Google AdSense，广告服务可能使用 Cookie 提供个性化广告，详情见 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google 广告政策</a>。</p>
+      <h2>4. 第三方服务</h2>
+      <ul>
+        <li>CDN（jsDelivr 等）仅用于加载开源库脚本。</li>
+        <li>Google AdSense（审核通过后）用于展示广告。</li>
+      </ul>
+      <h2>5. 联系方式</h2>
+      <p>如有疑问，可通过 GitHub Issues 联系仓库维护者。</p>
+    </article>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+</body>
+</html>

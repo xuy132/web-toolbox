@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>房贷 / 复利计算器 · Web Toolbox</title>
+  <meta name="description" content="等额本息月供与复利终值估算。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>房贷 / 复利计算器</h1>
+    <p class="muted">等额本息月供与复利终值估算。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <h3>等额本息</h3>
+    <div class="controls">
+      <div class="control-group"><label>贷款额 (万)</label><input type="number" id="principal" value="100" /></div>
+      <div class="control-group"><label>年利率 (%)</label><input type="number" id="rate" value="3.5" step="0.01" /></div>
+      <div class="control-group"><label>年限</label><input type="number" id="years" value="30" /></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="loanBtn">算月供</button></div>
+    <div class="card" id="loanOut" style="margin-top:1rem;"></div>
+    <h3 style="margin-top:1.5rem;">复利终值</h3>
+    <div class="controls">
+      <div class="control-group"><label>本金</label><input type="number" id="c0" value="10000" /></div>
+      <div class="control-group"><label>年化 (%)</label><input type="number" id="cr" value="4" step="0.1" /></div>
+      <div class="control-group"><label>年数</label><input type="number" id="cy" value="10" /></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="compBtn">算终值</button></div>
+    <div class="card" id="compOut" style="margin-top:1rem;"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>仅供参考？</summary><p class="muted">是，实际以银行合同与税费为准。</p></details>
+      <details><summary>提前还款？</summary><p class="muted">当前版本提供基础月供，提前还款计划后续可加。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/calc/tax-fx.html"><h3>个税 / 汇率</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    document.getElementById('loanBtn').onclick=()=>{
+      const P=Number(document.getElementById('principal').value)*10000;
+      const r=Number(document.getElementById('rate').value)/100/12;
+      const n=Number(document.getElementById('years').value)*12;
+      const monthly = r===0 ? P/n : P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+      const total = monthly*n;
+      document.getElementById('loanOut').innerHTML=`<p>月供约 <strong class="tabular">${monthly.toFixed(2)}</strong> 元</p>
+        <p>还款总额约 <strong class="tabular">${total.toFixed(2)}</strong> 元 · 利息约 <strong class="tabular">${(total-P).toFixed(2)}</strong> 元</p>`;
+    };
+    document.getElementById('compBtn').onclick=()=>{
+      const c0=Number(document.getElementById('c0').value);
+      const r=Number(document.getElementById('cr').value)/100;
+      const y=Number(document.getElementById('cy').value);
+      const fv=c0*Math.pow(1+r,y);
+      document.getElementById('compOut').innerHTML=`<p>终值约 <strong class="tabular">${fv.toFixed(2)}</strong></p>`;
+    };
+  </script>
+    
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "audio",
+      "name": "音视频 / 车机",
+      "icon": "🎵",
+      "tools": [
+        {"id": "extract-mp3", "title": "视频提取 MP3", "desc": "批量提取音频 · 320kbps · 车机预设", "path": "/audio/extract-mp3.html", "tags": ["视频转音频", "车载"]},
+        {"id": "car-bass", "title": "车载重低音 / 防削峰", "desc": "响度对齐 + 低频增强 + True Peak 限制", "path": "/audio/car-bass.html", "tags": ["车机", "均衡"]},
+        {"id": "trim-split", "title": "音频裁剪 / 静音切分", "desc": "选段导出 · 自动去空白头尾", "path": "/audio/trim-split.html", "tags": ["裁剪"]},
+        {"id": "tag-zip", "title": "标签修复 + 打包 ZIP", "desc": "改 ID3 · 嵌入封面 · 编号导出", "path": "/audio/tag-zip.html", "tags": ["元数据", "U盘"]}
+      ]
+    },
+    {
+      "id": "image",
+      "name": "图片处理",
+      "icon": "🖼️",
+      "tools": [
+        {"id": "compress", "title": "批量压缩", "desc": "体积对比 · 质量可控", "path": "/image/compress.html", "tags": ["压缩"]},
+        {"id": "convert", "title": "格式互转", "desc": "JPG / PNG / WebP / AVIF", "path": "/image/convert.html", "tags": ["格式"]},
+        {"id": "resize-exif", "title": "改尺寸 / 去 EXIF", "desc": "批量缩放 · 剥离隐私信息", "path": "/image/resize-exif.html", "tags": ["尺寸", "隐私"]},
+        {"id": "collage", "title": "拼图 / 图标裁切", "desc": "多图拼接 · Favicon 生成", "path": "/image/collage.html", "tags": ["拼图"]}
+      ]
+    },
+    {
+      "id": "pdf",
+      "name": "PDF 工具",
+      "icon": "📄",
+      "tools": [
+        {"id": "merge-reorder", "title": "合并 / 重排", "desc": "多文件合并 · 页面拖拽排序", "path": "/pdf/merge-reorder.html", "tags": ["合并"]},
+        {"id": "split-image", "title": "拆分 / 转长图", "desc": "按页拆分 · 去空白 · 导出长图", "path": "/pdf/split-image.html", "tags": ["拆分"]},
+        {"id": "watermark", "title": "水印 / 瘦身", "desc": "添加文字水印 · 压缩体积", "path": "/pdf/watermark.html", "tags": ["水印"]}
+      ]
+    },
+    {
+      "id": "text",
+      "name": "文本 / 字幕",
+      "icon": "📝",
+      "tools": [
+        {"id": "subtitle-fix", "title": "字幕清洗 / 时间轴", "desc": "SRT/LRC 偏移 · 去广告行 · 去重", "path": "/text/subtitle-fix.html", "tags": ["字幕"]},
+        {"id": "json-clean", "title": "JSON / CSV 格式化", "desc": "美化 · 校验 · 去重 · 互转", "path": "/text/json-clean.html", "tags": ["JSON"]},
+        {"id": "codec", "title": "编解码 / 对比", "desc": "Base64 · URL · 文本 Diff", "path": "/text/codec.html", "tags": ["编解码"]}
+      ]
+    },
+    {
+      "id": "calc",
+      "name": "计算器",
+      "icon": "🧮",
+      "tools": [
+        {"id": "media-storage", "title": "码率 / 容量估算", "desc": "算 U 盘能存多少首歌 / 视频", "path": "/calc/media-storage.html", "tags": ["容量"]},
+        {"id": "loan-compound", "title": "房贷 / 复利", "desc": "等额本息 · 提前还款 · 复利", "path": "/calc/loan-compound.html", "tags": ["理财"]},
+        {"id": "tax-fx", "title": "个税 / 汇率估算", "desc": "简单个税试算 · 常用汇率参考", "path": "/calc/tax-fx.html", "tags": ["个税"]}
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI 辅助",
+      "icon": "🤖",
+      "tools": [
+        {"id": "prompt-dedupe", "title": "提示词去重 / 整理", "desc": "批量去重 · 分类 · 导出", "path": "/ai/prompt-dedupe.html", "tags": ["提示词"]},
+        {"id": "token-budget", "title": "Token 预算估算", "desc": "按模型估算输入/输出费用", "path": "/ai/token-budget.html", "tags": ["Token"]},
+        {"id": "json-repair", "title": "JSON 修复", "desc": "修复常见 AI 输出破损 JSON", "path": "/ai/json-repair.html", "tags": ["修复"]}
+      ]
+    },
+    {
+      "id": "net",
+      "name": "网络壳工具",
+      "icon": "🌐",
+      "tools": [
+        {"id": "sub-validator", "title": "订阅 / 链接校验", "desc": "去重 · 格式检查 · 本地解析", "path": "/net-tools/sub-validator.html", "tags": ["订阅"]},
+        {"id": "cidr-dns", "title": "CIDR / DNS 工具", "desc": "网段计算 · DNS 记录格式化", "path": "/net-tools/cidr-dns.html", "tags": ["网络"]}
+      ]
+    }
+  ],
+  "extensions": [
+    {"title": "YM 优选 IP", "desc": "全球 Cloudflare 优选 IP 池", "url": "https://cfip.itoo.de5.net/#cTop"},
+    {"title": "CF 优选订阅生成器", "desc": "节点输入 + 订阅导出", "url": "https://sub.itoo.de5.net/"},
+    {"title": "LibreTV", "desc": "影视搜索与直播入口（独立站）", "url": "https://tv.itoo.de5.net/"}
+  ]
+}

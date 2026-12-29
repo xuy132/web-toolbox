@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>图片格式互转 · Web Toolbox</title>
+  <meta name="description" content="JPG / PNG / WebP 本地互转。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>图片格式互转</h1>
+    <p class="muted">JPG / PNG / WebP 本地互转。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>目标格式</label>
+        <select id="fmt"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+      </div>
+    </div>
+    <div class="drop-zone" id="dropZone"><p>拖入图片</p><input type="file" id="fileInput" accept="image/*" multiple hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>转换</button></div>
+    <div class="file-list" id="fileList"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>AVIF 支持吗？</summary><p class="muted">取决于浏览器是否支持 encoding，多数桌面 Chrome 可导出 WebP/JPEG。</p></details>
+      <details><summary>透明通道？</summary><p class="muted">选 PNG 可保留透明度。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/image/compress.html"><h3>批量压缩</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    let files=[];
+    TB.setupDropZone('dropZone','fileInput', fs=>{ files=[...fs]; document.getElementById('startBtn').disabled=!files.length; });
+    document.getElementById('startBtn').onclick=async()=>{
+      const list=document.getElementById('fileList'); list.innerHTML='';
+      const mime=document.getElementById('fmt').value;
+      const ext=mime.split('/')[1].replace('jpeg','jpg');
+      for(const f of files){
+        const bmp=await createImageBitmap(f);
+        const c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+        c.getContext('2d').drawImage(bmp,0,0);
+        const blob=await new Promise(r=>c.toBlob(r,mime,0.92));
+        const url=URL.createObjectURL(blob); TB.revokeLater(url);
+        list.innerHTML += `<div class="file-item"><div class="file-name">${f.name}</div>
+          <a class="btn btn-accent btn-sm" href="${url}" download="${f.name.replace(/\.[^.]+$/,'')}.${ext}">下载</a></div>`;
+      }
+    };
+  </script>
+    
+</body>
+</html>

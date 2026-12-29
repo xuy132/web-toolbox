@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>订阅 / 链接校验 · Web Toolbox</title>
+  <meta name="description" content="本地去重与基本格式检查（不请求远程）。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>订阅 / 链接校验</h1>
+    <p class="muted">本地去重与基本格式检查（不请求远程）。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <textarea id="input" rows="14" placeholder="每行一个链接或节点…" style="width:100%;font-family:var(--mono);font-size:.8rem;"></textarea>
+    <div class="actions" style="margin-top:1rem;">
+      <button class="btn btn-primary" id="run">去重并统计</button>
+      <button class="btn btn-secondary" id="copy">复制结果</button>
+    </div>
+    <pre id="output" class="card" style="margin-top:1rem;white-space:pre-wrap;font-family:var(--mono);max-height:300px;overflow:auto;"></pre>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>会不会请求节点？</summary><p class="muted">不会，仅本地文本处理。</p></details>
+      <details><summary>支持什么格式？</summary><p class="muted">任意按行分隔的文本均可去重。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/net-tools/cidr-dns.html"><h3>CIDR / DNS</h3></a><a class="card tool-card" href="/extensions.html"><h3>扩展工具</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    document.getElementById('run').onclick=()=>{
+      const lines=document.getElementById('input').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      const seen=new Set(); const out=[];
+      for(const l of lines){ if(!seen.has(l)){ seen.add(l); out.push(l); } }
+      document.getElementById('output').textContent=out.join('\n')+`\n\n// ${lines.length} → ${out.length}`;
+    };
+    document.getElementById('copy').onclick=async()=>{
+      await navigator.clipboard.writeText(document.getElementById('output').textContent||'');
+      TB.Toast.show('已复制');
+    };
+  </script>
+    
+</body>
+</html>

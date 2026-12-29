@@ -1,0 +1,16 @@
+{
+  "name": "Web Toolbox",
+  "short_name": "Toolbox",
+  "description": "纯浏览器本地处理工具集 · 音视频/图片/PDF/文本/计算器",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>拼图 / 图标裁切 · Web Toolbox</title>
+  <meta name="description" content="简单 2×2 拼图与正方形图标裁切。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>拼图 / 图标裁切</h1>
+    <p class="muted">简单 2×2 拼图与正方形图标裁切。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>模式</label>
+        <select id="mode"><option value="grid2">2×2 拼图</option><option value="icon">居中裁切正方形图标</option></select>
+      </div>
+      <div class="control-group"><label>输出边长 (图标模式)</label><input type="number" id="size" value="512" /></div>
+    </div>
+    <div class="drop-zone" id="dropZone"><p>拖入 1–4 张图片</p><input type="file" id="fileInput" accept="image/*" multiple hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>生成</button></div>
+    <div id="result"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>拼图最多几张？</summary><p class="muted">当前 2×2 最多 4 张。</p></details>
+      <details><summary>图标用途？</summary><p class="muted">可做 Favicon 或 App 图标素材。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/image/compress.html"><h3>批量压缩</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    let files=[];
+    TB.setupDropZone('dropZone','fileInput', fs=>{ files=[...fs].slice(0,4); document.getElementById('startBtn').disabled=!files.length; });
+    document.getElementById('startBtn').onclick=async()=>{
+      const mode=document.getElementById('mode').value;
+      const size=Number(document.getElementById('size').value)||512;
+      if(mode==='icon'){
+        const bmp=await createImageBitmap(files[0]);
+        const s=Math.min(bmp.width,bmp.height);
+        const x=(bmp.width-s)/2, y=(bmp.height-s)/2;
+        const c=document.createElement('canvas'); c.width=size; c.height=size;
+        c.getContext('2d').drawImage(bmp,x,y,s,s,0,0,size,size);
+        const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+        const url=URL.createObjectURL(blob); TB.revokeLater(url);
+        document.getElementById('result').innerHTML=`<a class="btn btn-accent" href="${url}" download="icon.png">下载图标</a>`;
+      } else {
+        const bmps=await Promise.all(files.map(f=>createImageBitmap(f)));
+        while(bmps.length<4) bmps.push(bmps[bmps.length-1]||bmps[0]);
+        const cell=512;
+        const c=document.createElement('canvas'); c.width=cell*2; c.height=cell*2;
+        const ctx=c.getContext('2d');
+        bmps.slice(0,4).forEach((b,i)=>{
+          const x=(i%2)*cell, y=Math.floor(i/2)*cell;
+          ctx.drawImage(b,0,0,b.width,b.height,x,y,cell,cell);
+        });
+        const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+        const url=URL.createObjectURL(blob); TB.revokeLater(url);
+        document.getElementById('result').innerHTML=`<a class="btn btn-accent" href="${url}" download="collage.jpg">下载拼图</a>`;
+      }
+    };
+  </script>
+    
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>码率 / 容量估算 · Web Toolbox</title>
+  <meta name="description" content="估算音频/视频占用空间与 U 盘可存数量。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>码率 / 容量估算</h1>
+    <p class="muted">估算音频/视频占用空间与 U 盘可存数量。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>类型</label>
+        <select id="type"><option value="audio">音频</option><option value="video">视频</option></select>
+      </div>
+      <div class="control-group"><label>码率 (kbps)</label><input type="number" id="bitrate" value="192" /></div>
+      <div class="control-group"><label>时长 (分钟)</label><input type="number" id="minutes" value="4" /></div>
+      <div class="control-group"><label>U 盘容量 (GB)</label><input type="number" id="disk" value="16" /></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="run">计算</button></div>
+    <div class="card" id="output" style="margin-top:1rem;"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>计算精确吗？</summary><p class="muted">按理论码率估算，实际文件可能略有偏差。</p></details>
+      <details><summary>视频怎么估？</summary><p class="muted">填写视频总码率（视频+音频）即可。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/calc/loan-compound.html"><h3>房贷 / 复利</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    document.getElementById('run').onclick=()=>{
+      const br=Number(document.getElementById('bitrate').value)||0;
+      const min=Number(document.getElementById('minutes').value)||0;
+      const disk=Number(document.getElementById('disk').value)||0;
+      const bytes = br * 1000 / 8 * min * 60;
+      const mb = bytes / 1048576;
+      const count = disk > 0 ? Math.floor(disk * 1024 / mb) : 0;
+      document.getElementById('output').innerHTML = `
+        <p>单集约 <strong class="tabular">${mb.toFixed(2)} MB</strong></p>
+        <p>${disk} GB U 盘约可存 <strong class="tabular">${count}</strong> 首/集（理论值）</p>`;
+    };
+  </script>
+    
+</body>
+</html>

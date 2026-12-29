@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>标签修复 + 打包 ZIP · Web Toolbox</title>
+  <meta name="description" content="批量重命名、简单编号，并打包为 ZIP（浏览器本地）。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>标签修复 + 打包 ZIP</h1>
+    <p class="muted">批量重命名、简单编号，并打包为 ZIP（浏览器本地）。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <div class="controls">
+      <div class="control-group"><label>文件名前缀</label><input type="text" id="prefix" placeholder="如 01_" /></div>
+      <label class="checkbox-row"><input type="checkbox" id="numbering" checked /> 自动编号 01, 02…</label>
+    </div>
+    <div class="drop-zone" id="dropZone"><p>拖入多个音频</p><input type="file" id="fileInput" accept="audio/*" multiple hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>打包 ZIP</button></div>
+    <div class="engine-status" id="status">等待文件</div>
+    <div id="result"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>会改文件内部标签吗？</summary><p class="muted">当前版本以重命名与打包为主；完整 ID3 写入后续迭代。</p></details>
+      <details><summary>ZIP 在哪里生成？</summary><p class="muted">完全在浏览器内存中生成并下载。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/audio/extract-mp3.html"><h3>视频提取 MP3</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+    let files=[];
+    TB.setupDropZone('dropZone','fileInput', fs=>{ files=[...fs]; document.getElementById('startBtn').disabled=!files.length; document.getElementById('status').textContent=files.length+' 个文件'; });
+    document.getElementById('startBtn').onclick=async()=>{
+      const zip=new JSZip();
+      const prefix=document.getElementById('prefix').value||'';
+      const num=document.getElementById('numbering').checked;
+      files.forEach((f,i)=>{
+        const n = num ? String(i+1).padStart(2,'0')+'_' : '';
+        zip.file(prefix + n + f.name, f);
+      });
+      const blob=await zip.generateAsync({type:'blob'});
+      const url=URL.createObjectURL(blob);
+      TB.revokeLater(url);
+      document.getElementById('result').innerHTML=`<a class="btn btn-accent" href="${url}" download="audio-pack.zip">下载 ZIP</a>`;
+      TB.Toast.show('打包完成');
+    };
+  </script>
+    
+</body>
+</html>

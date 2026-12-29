@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="W_gGlznGfmi_VQdp6BFssY_iBRuMR2Ub37zuD3cpdBg" />
+  <meta name="google-adsense-account" content="ca-pub-6651673136999540">
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+
+  <title>PDF 合并 / 重排 · Web Toolbox</title>
+  <meta name="description" content="浏览器本地合并多个 PDF（需加载 pdf-lib）。" />
+
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="container">
+
+    <h1>PDF 合并 / 重排</h1>
+    <p class="muted">浏览器本地合并多个 PDF（需加载 pdf-lib）。</p>
+    <div class="ad-slot" data-ad-slot="tool-top">广告位</div>
+    <div class="card">
+      
+    <p class="muted">选择多个 PDF 后按选择顺序合并。复杂重排可在后续版本增强。</p>
+    <div class="drop-zone" id="dropZone"><p>拖入多个 PDF</p><input type="file" id="fileInput" accept="application/pdf" multiple hidden /></div>
+    <div class="actions"><button class="btn btn-primary" id="startBtn" disabled>合并</button></div>
+    <div class="engine-status" id="status">等待文件</div>
+    <div id="result"></div>
+    
+    </div>
+    <section class="faq">
+      <h2 class="section-title">FAQ</h2>
+      <details open><summary>文件会上传吗？</summary><p class="muted">不会，pdf-lib 在本地运行。</p></details>
+      <details><summary>页数很多会卡吗？</summary><p class="muted">受浏览器内存限制，建议单次总页数不要过大。</p></details>
+    </section>
+    <section class="related">
+      <h2 class="section-title">相关工具</h2>
+      <div class="grid grid-2"><a class="card tool-card" href="/pdf/split-image.html"><h3>拆分 / 转长图</h3></a></div>
+    </section>
+    
+  </main>
+  <div id="app-footer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/assets/layout.js"></script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/loader.js"></script>
+
+
+  <script>
+    let files=[];
+    TB.setupDropZone('dropZone','fileInput', fs=>{ files=[...fs]; document.getElementById('startBtn').disabled=!files.length; document.getElementById('status').textContent=files.length+' 个文件'; });
+    document.getElementById('startBtn').onclick=async()=>{
+      const st=document.getElementById('status'); st.textContent='加载 pdf-lib…';
+      try{
+        await TBLoader.loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+        const { PDFDocument } = PDFLib;
+        const merged = await PDFDocument.create();
+        for(const f of files){
+          const buf = await f.arrayBuffer();
+          const doc = await PDFDocument.load(buf);
+          const pages = await merged.copyPages(doc, doc.getPageIndices());
+          pages.forEach(p => merged.addPage(p));
+        }
+        const bytes = await merged.save();
+        const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+        TB.revokeLater(url);
+        document.getElementById('result').innerHTML=`<a class="btn btn-accent" href="${url}" download="merged.pdf">下载合并 PDF</a>`;
+        st.textContent='完成';
+      }catch(e){ st.textContent='失败：'+e.message; console.error(e); }
+    };
+  </script>
+    
+</body>
+</html>
