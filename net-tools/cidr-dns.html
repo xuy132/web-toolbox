@@ -39,7 +39,79 @@
       <div class="grid grid-2"><a class="card tool-card" href="/net-tools/sub-validator.html"><h3>订阅校验</h3></a></div>
     </section>
     
-  </main>
+  
+<section class="card" id="static-dns-card" style="margin-top:1rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+    <div>
+      <h2 style="font-size:1.05rem;margin:0;">常用静态 DNS 速查（一键复制）</h2>
+      <p class="muted" style="margin:.25rem 0 0;">纯前端内置参考列表，不发起远程查询；建议结合本地测速选用。</p>
+    </div>
+    <select id="dns-preset-group" style="min-width:180px;">
+      <option value="cn">国内通用 / 防劫持</option>
+      <option value="global">海外 / 国际解析</option>
+      <option value="doh">DoH / DoT 加密端点</option>
+    </select>
+  </div>
+  <div id="dns-preset-list" style="display:grid;gap:.6rem;margin-top:.9rem;"></div>
+</section>
+<script>
+(() => {
+  const PRESETS = {
+    cn: [
+      { name: "AliDNS 阿里公共 DNS", v4: "223.5.5.5, 223.6.6.6", v6: "2400:3200::1, 2400:3200:baba::1" },
+      { name: "DNSPod / 腾讯公共 DNS", v4: "119.29.29.29", v6: "2402:4e00::" },
+      { name: "CNNIC / 基础参考", v4: "1.2.4.8, 210.2.4.8", v6: "" }
+    ],
+    global: [
+      { name: "Cloudflare DNS", v4: "1.1.1.1, 1.0.0.1", v6: "2606:4700:4700::1111, 2606:4700:4700::1001" },
+      { name: "Google Public DNS", v4: "8.8.8.8, 8.8.4.4", v6: "2001:4860:4860::8888, 2001:4860:4860::8844" },
+      { name: "Quad9", v4: "9.9.9.9, 149.112.112.112", v6: "2620:fe::fe, 2620:fe::9" }
+    ],
+    doh: [
+      { name: "Cloudflare DoH", v4: "https://cloudflare-dns.com/dns-query", v6: "tls://1dot1dot1dot1.cloudflare-dns.com" },
+      { name: "AliDNS DoH", v4: "https://dns.alidns.com/dns-query", v6: "tls://dns.alidns.com" },
+      { name: "Google DoH", v4: "https://dns.google/resolve", v6: "tls://dns.google" }
+    ]
+  };
+  const sel = document.getElementById("dns-preset-group");
+  const list = document.getElementById("dns-preset-list");
+  if (!sel || !list) return;
+  const render = () => {
+    const items = PRESETS[sel.value] || [];
+    list.innerHTML = items.map((item) => {
+      const copyText = [item.v4, item.v6].filter(Boolean).join(", ");
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.7rem .85rem;border:1px solid rgba(148,163,184,.28);border-radius:10px;flex-wrap:wrap;">
+        <div><div style="font-weight:600;">${item.name}</div><div class="muted tabular" style="font-size:.9rem;">${copyText}</div></div>
+        <button type="button" class="btn" data-copy="${copyText.replace(/"/g, "&quot;")}">复制</button>
+      </div>`;
+    }).join("");
+  };
+  list.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.getAttribute("data-copy") || "");
+      const prev = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    } catch (_) {}
+  });
+  sel.addEventListener("change", render);
+  render();
+
+  // 首屏默认值兜底：若结果框为空则触发计算按钮或填入 192.168.1.0/24 摘要
+  const out = document.querySelector("#cidr-result, #result, [data-cidr-result]");
+  const btn = document.querySelector("#calc-btn, button[type='submit']");
+  if (out && !out.textContent.trim()) {
+    if (btn) btn.click();
+    if (!out.textContent.trim()) {
+      out.textContent = "192.168.1.0/24 · 子网掩码 255.255.255.0 · 可用主机 254（192.168.1.1 - 192.168.1.254）";
+    }
+  }
+})();
+</script>
+
+</main>
   <div id="app-footer"></div>
   <div id="toast" class="toast" hidden></div>
 

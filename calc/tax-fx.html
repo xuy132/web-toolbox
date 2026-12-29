@@ -68,5 +68,18 @@
     };
   </script>
     
+
+<script src="/assets/fx.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded", async () => {
+  if (!window.WTFx) return;
+  const statusEl = document.querySelector("#fx-status, [data-fx-status]");
+  const fx = await window.WTFx.getFxRates((msg) => {
+    if (statusEl) statusEl.textContent = msg;
+  });
+  window.__WT_LATEST_FX__ = fx;
+});
+</script>
+
 </body>
 </html>
